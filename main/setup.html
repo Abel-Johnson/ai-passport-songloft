@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>晚安小电台 · Songloft</title>
+<title>Songloft 播放器</title>
 <style>
 :root{color-scheme:dark}
 body{margin:auto;max-width:420px;padding:24px 20px;background:#10182f;color:#f3efed;font:16px/1.5 system-ui}
@@ -18,8 +18,8 @@ button:disabled,select:disabled{opacity:.6}
 details{margin:14px 0}summary{cursor:pointer;color:#a5e6de}
 #msg{display:block;padding:12px 0;color:#ffdb99}
 </style>
-<h1>晚安小电台</h1>
-<p>选择能访问 Songloft 的家庭网络。小电台只支持 2.4 GHz Wi-Fi。</p>
+<h1>Songloft 播放器</h1>
+<p>选择能访问 Songloft 的家庭网络。播放器只支持 2.4 GHz Wi-Fi。</p>
 <form id="setup" autocomplete="off" method="post" action="/setup">
   <div class="row">
     <label for="networks">附近的 Wi-Fi</label>
@@ -28,7 +28,7 @@ details{margin:14px 0}summary{cursor:pointer;color:#a5e6de}
   <select id="networks" required aria-describedby="hint">
     <option value="">正在扫描…</option>
   </select>
-  <small id="hint" role="status">正在获取小电台附近的网络</small>
+  <small id="hint" role="status">正在获取播放器附近的网络</small>
   <label id="manual" hidden>隐藏网络名称
     <input id="custom" maxlength="32" autocapitalize="off" spellcheck="false" disabled>
   </label>
@@ -78,7 +78,7 @@ async function scan() {
   const manualMode = select.value === 'manual';
   refresh.disabled = save.disabled = select.disabled = true;
   refresh.textContent = '扫描中…';
-  hint.textContent = '正在获取小电台附近的网络';
+  hint.textContent = '正在获取播放器附近的网络';
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {
@@ -133,7 +133,7 @@ form.onsubmit = async event => {
     const res = await fetch('/setup', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(d)});
     if (!res.ok) throw Error();
     form.reset();
-    msg.value = '已提交。热点即将关闭，请查看小电台屏幕上的连接结果。';
+    msg.value = '已提交。热点即将关闭，请查看播放器屏幕上的连接结果。';
   } catch {
     msg.value = '提交失败，请检查热点、地址和密码长度后重试。';
     save.disabled = refresh.disabled = select.disabled = false;

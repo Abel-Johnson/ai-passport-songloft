@@ -17,7 +17,7 @@ Store reusable font files and generated font sources in `fonts/`.
 - Check Flash and internal-RAM impact before adding a font; the ESP32-C3 has no PSRAM.
 - Do not commit fonts whose license does not permit redistribution.
 
-### Night Radio
+### Songloft Player
 
 `fonts/night_font.c` is the 16 px, 2 bpp LVGL bitmap subset of [Noto Sans CJK SC Regular](https://github.com/notofonts/noto-cjk/tree/main/Sans/OTF/SimplifiedChinese) under [SIL OFL 1.1](fonts/OFL.txt). It includes printable ASCII, 6,763 GB2312 Han characters and the punctuation listed in the generator. Run `python3 tools/night_font.py /path/to/NotoSansCJKsc-Regular.otf` from the repository root with `lv_font_conv@1.5.3` on PATH. The script checks the source hash. All player labels use this font.
 

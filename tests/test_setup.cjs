@@ -36,6 +36,8 @@ const path = require('node:path');
     };
     const rescan = async () => { await page.click('#refresh'); await wait(); };
     await load();
+    assert.equal(await page.title(),'Songloft 播放器');
+    assert.equal(await page.locator('h1').innerText(),'Songloft 播放器');
     assert.equal(await page.locator('#networks option').count(),4);
     assert.equal(await page.isVisible('#custom'),false);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);

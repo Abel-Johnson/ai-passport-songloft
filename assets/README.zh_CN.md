@@ -15,7 +15,7 @@
 - 添加字库前评估 Flash 与内部 RAM 影响；ESP32-C3 无 PSRAM。
 - 不提交许可不允许分发的字库。
 
-### 晚安小电台
+### Songloft 播放器
 
 `fonts/night_font.c` 是 [Noto Sans CJK SC Regular](https://github.com/notofonts/noto-cjk/tree/main/Sans/OTF/SimplifiedChinese) 的 16 px、2 bpp LVGL 点阵子集，采用 [SIL OFL 1.1](fonts/OFL.txt) 许可。包含可打印 ASCII、GB2312 的 6763 个汉字和脚本列出的标点。将 `lv_font_conv@1.5.3` 加入 PATH，在仓库根目录执行 `python3 tools/night_font.py /path/to/NotoSansCJKsc-Regular.otf`。脚本校验源字体哈希，播放器的全部标签都使用这套字体。
 

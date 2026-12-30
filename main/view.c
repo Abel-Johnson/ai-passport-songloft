@@ -237,7 +237,7 @@ void draw(const Night *n, int battery, int64_t now) {
     show(highlight, false);
     for (int i = 2; i < 11; ++i)
         show(labels[i], false);
-    line(0, 11, GOLD, n->page == SETTINGS ? "睡前设置" : n->page == LISTS ? "选歌单" : "晚安小电台");
+    line(0, 11, GOLD, n->page == SETTINGS ? "睡前设置" : n->page == LISTS ? "选歌单" : "Songloft 播放器");
     char soc[16] = "--";
     if (battery >= 0 && battery <= 100)
         snprintf(soc, sizeof soc, "%d%%", battery);

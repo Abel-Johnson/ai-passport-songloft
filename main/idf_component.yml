@@ -1,0 +1,4 @@
+dependencies:
+  chmorgan/esp-libhelix-mp3: "1.0.3"
+  lvgl/lvgl: "9.5.0"
+  espressif/cmake_utilities: "1.1.1"

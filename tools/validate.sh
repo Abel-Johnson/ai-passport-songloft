@@ -75,6 +75,9 @@ run_static_checks() {
     fi
 
     test_dir="$(mktemp -d /tmp/ai-passport-host-tests.XXXXXX)"
+    "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain \
+        tests/test_night.c main/night.c -o "${test_dir}/test_night"
+    "${test_dir}/test_night"
     # The baseline hardware-test demo (marked by main/demo.h) carries its own
     # host tests. Derivative application branches replace the demo and may
     # remove it entirely, so its tests run only while the demo is present; a

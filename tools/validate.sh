@@ -78,6 +78,9 @@ run_static_checks() {
     "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -Imain \
         tests/test_night.c main/night.c -o "${test_dir}/test_night"
     "${test_dir}/test_night"
+    "${CC:-cc}" -D_POSIX_C_SOURCE=200809L -std=c11 -Wall -Wextra -Werror -pthread \
+        -Itests/stream_stubs -Imain tests/test_ahead.c main/ahead.c -o "${test_dir}/test_ahead"
+    "${test_dir}/test_ahead"
     # The baseline hardware-test demo (marked by main/demo.h) carries its own
     # host tests. Derivative application branches replace the demo and may
     # remove it entirely, so its tests run only while the demo is present; a

@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS "main.c" "night.c" "network.c" "stream.c" "view.c"
+    SRCS "main.c" "night.c" "network.c" "stream.c" "ahead.c" "view.c"
          "../assets/fonts/night_font.c"
     INCLUDE_DIRS "."
     EMBED_TXTFILES setup.html

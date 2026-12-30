@@ -1,38 +1,40 @@
 #include "player.h"
+#include "ahead.h"
 #include "bsp_audio.h"
 #include "esp_log.h"
 #include "mp3dec.h"
 #include <stdlib.h>
 #include <string.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
-#define INPUT 12288
+// Keep a full frame window plus one incoming chunk contiguous for Helix.
+#define INPUT (2048 + CHUNK)
 #define PCM_SAMPLES 2304
 
 // Keep ID3 artwork out of the decoder and bound memory regardless of tag length.
-static int read_block(esp_http_client_handle_t http, unsigned char *dst, int len) {
-    int n = esp_http_client_read(http, (char *)dst, len);
-    if (!n && !esp_http_client_is_complete_data_received(http))
-        return -1;
-    return n;
-}
-
-static Status decode(esp_http_client_handle_t http, Request job, int *elapsed, HMP3Decoder decoder,
+static Status decode(Ahead *a, Request job, int *elapsed, HMP3Decoder decoder,
                      unsigned char *buf, int16_t *pcm) {
-    int bytes = read_block(http, buf, 10);
-    if (bytes != 10)
-        return bytes < 0 ? OFFLINE : BAD_AUDIO;
+    int bytes = 0;
+    while (bytes < 10) {
+        int n = ahead_read(a, buf + bytes, 10 - bytes);
+        if (n <= 0)
+            return n < 0 ? OFFLINE : BAD_AUDIO;
+        bytes += n;
+    }
     size_t skip = id3_skip(buf);
     if (skip) {
         if (skip > 16 * 1024 * 1024)
             return BAD_AUDIO;
         skip -= 10;
         while (skip && !cancelled()) {
-            int n = read_block(http, buf, skip > INPUT ? INPUT : (int)skip);
+            int n = ahead_read(a, buf, skip > INPUT ? INPUT : (int)skip);
             if (n <= 0)
                 return OFFLINE;
             skip -= n;
         }
         bytes = 0;
+        a->primed = false; // Refill after skipping album art.
     }
     int hz = 0, volume = -1, errors = 0, last = -1;
     int64_t us = (int64_t)job.seek * 1000000;
@@ -42,7 +44,7 @@ static Status decode(esp_http_client_handle_t http, Request job, int *elapsed, H
         if (!eof && bytes < 2048) {
             memmove(buf, cursor, bytes);
             cursor = buf;
-            int count = read_block(http, buf + bytes, INPUT - bytes);
+            int count = ahead_read(a, buf + bytes, INPUT - bytes);
             if (count < 0)
                 return OFFLINE;
             eof = count == 0;
@@ -112,12 +114,20 @@ static Status decode(esp_http_client_handle_t http, Request job, int *elapsed, H
 }
 
 Status stream(esp_http_client_handle_t http, Request job, int *elapsed) {
+    Ahead *a = malloc(sizeof(*a));
     unsigned char *input = malloc(INPUT);
     int16_t *pcm = malloc(PCM_SAMPLES * sizeof(*pcm));
     HMP3Decoder decoder = MP3InitDecoder();
     Status result = BAD_AUDIO;
-    if (input && pcm && decoder)
-        result = decode(http, job, elapsed, decoder, input, pcm);
+    if (a && input && pcm && decoder && esp_http_client_set_timeout_ms(http, 250) == ESP_OK) {
+        ahead_init(a, http);
+        if (xTaskCreate(ahead_fetch, "mp3_fetch", 4096, a, 5, NULL) == pdPASS) {
+            result = decode(a, job, elapsed, decoder, input, pcm);
+            ahead_stop(a);
+            ESP_LOGI("moon", "stream refills after empty queue: %d", a->stalls);
+        }
+    }
+    free(a);
     if (decoder)
         MP3FreeDecoder(decoder);
     free(input);

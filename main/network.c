@@ -407,8 +407,9 @@ static Status play(Request job, Result *r) {
 }
 
 void network_worker(void *unused) {
-    // One worker owns Wi-Fi, HTTP, codec, and credentials. The setup HTTP task
-    // may write the configuration only until the server is stopped.
+    // Only the setup server writes connection details during provisioning.
+    // During playback stream() lends the HTTP handle to the prefetch task
+    // and waits for it to finish before returning ownership here.
     bool initialized = boot_network();
     size_t size = sizeof cfg;
     bool saved = initialized && nvs_get_blob(store, "login", &cfg, &size) == ESP_OK &&

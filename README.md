@@ -31,9 +31,15 @@ AI Passport 标准版和体感版共用这套固件。设备通过家里的 2.4 
 
 优先使用本地歌曲。设备向 Songloft 请求 MP3、128 kbps 和音量均衡，非 MP3 音频及定位续播依赖服务器 FFmpeg，部分音源可能从头开始。没有实现网页播放器、第三方重定向、电台或视频解码。单次只取一条元数据，JSON 上限 12 KiB，超出会提示响应异常。超长歌名以省略号显示，字体范围外的字符显示为问号。
 
+## 播放缓冲与验证范围
+
+此版本尚未真机试听。原来播放任务会同步等待网络读满约 10 KiB，容易在网络波动时断音。现在由单独的任务预读，每块 1 KiB，通常先缓冲 8 块，最多保留 12 块。按 128 kbps 计算，8 个满块对应约 0.51 秒，12 个满块约 0.77 秒。队列耗尽时重新缓冲，已到末尾的短音频会直接排空。持续慢速、服务器转码过慢或设备解码跟不上仍可能造成停顿。
+
+在 Mac 上用真实解码器和 200 帧静音数据模拟 44.1 kHz 输出，每读取跨过 12000 字节边界时引入 125 毫秒延迟。一次对照中，模拟输出队列耗尽次数从 5 次降至 0 次。这个模拟不包含真机的 CPU、无线网络和功放。可用串口的 `stream refills after empty queue` 观察每首歌读空重缓冲的次数，同时检查最小可用堆。暂停、切歌、断网恢复和 30 分钟定时仍需在设备上验证。
+
 ## 开发和验收
 
-基于 FoloToy AI Passport 官方仓库 main 的 b2c65ce，分支 feature/songloft。保留官方 BSP 和分区。主逻辑在 [main](main/)，测试见 [tests/test_night.c](tests/test_night.c)。解码使用 [chmorgan/esp-libhelix-mp3 1.0.3](https://components.espressif.com/components/chmorgan/esp-libhelix-mp3/versions/1.0.3)。字体说明见 [素材目录](assets/README.zh_CN.md)。
+基于 FoloToy AI Passport 官方仓库 main 的 b2c65ce，分支 feature/songloft。保留官方 BSP 和分区。主逻辑在 [main](main/)，测试见 [播放控制](tests/test_night.c) 和 [预读缓存](tests/test_ahead.c)。解码使用 [chmorgan/esp-libhelix-mp3 1.0.3](https://components.espressif.com/components/chmorgan/esp-libhelix-mp3/versions/1.0.3)。字体说明见 [素材目录](assets/README.zh_CN.md)。
 
 激活 ESP-IDF 5.5.3 后执行下列检查。
 
